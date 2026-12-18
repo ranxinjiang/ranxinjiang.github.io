@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAA Clothing Discount Targeting — Ran Xin Jiang</title>
+<meta name="description" content="A $10 discount test on 5,000 AAA Clothing customers, analyzed in Excel with a two-proportion z-test, K-means segmentation, and an ROI analysis of buying outside customer data for targeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* ---------- AAA Clothing case study (page-specific) ---------- */
+:root { --profit: var(--accent); --loss: #d9622b; --axis: #c3cad4; }
+
+.case-lede { font-size: 18px; color: var(--muted); max-width: 680px; line-height: 1.7; margin-bottom: 14px; }
+.case-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.case-stats .stat .l { max-width: 280px; }
+
+/* Segment cards */
+.seg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.seg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.card .seg-head h3 { margin-bottom: 0; }
+.badge {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 20px;
+  margin-top: 2px;
+}
+.badge-target { background: var(--accent-soft); color: var(--accent-dark); }
+.badge-skip { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.seg-share { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+.seg-profit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.seg-profit .v { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.seg-profit .k { font-size: 13px; color: var(--muted); }
+
+.sw { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.sw-profit { background: var(--profit); }
+.sw-loss { background: var(--loss); }
+
+/* Diverging bar charts */
+.chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px 20px; }
+.bar-list { list-style: none; }
+.bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px 1fr 84px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 10px;
+  margin: 0 -10px;
+  border-radius: 6px;
+}
+.bar-row:hover, .bar-row:focus-visible { background: #f3f6fa; outline: none; }
+.bar-row:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.bar-label { font-size: 14.5px; line-height: 1.4; padding: 8px 0; }
+.bar-track { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; min-height: 42px; }
+.bar-neg { display: flex; align-items: center; justify-content: flex-end; border-right: 1px solid var(--axis); }
+.bar-pos { display: flex; align-items: center; }
+.bar { height: 22px; }
+.bar.profit { background: var(--profit); border-radius: 0 4px 4px 0; }
+.bar.loss { background: var(--loss); border-radius: 4px 0 0 4px; }
+.bar-value { font-size: 14.5px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.bar-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 4px);
+  z-index: 5;
+  background: var(--text);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 7px 11px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .12s, transform .12s;
+}
+.bar-row:hover .bar-tip, .bar-row:focus-visible .bar-tip { opacity: 1; transform: translateY(0); }
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Break-even section */
+.be-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 36px; }
+.bar-track.one { grid-template-columns: 1fr; border-left: 1px solid var(--axis); }
+.bar.benchmark { background: #8a929c; border-radius: 0 4px 4px 0; }
+
+/* Elbow plot */
+.elbow svg { display: block; width: 100%; height: auto; }
+.elbow figcaption { padding-top: 6px; }
+
+/* Recommendation */
+.rec { background: var(--accent-soft); border-radius: var(--radius); padding: 36px; }
+.rec .big {
+  font-size: clamp(21px, 2.6vw, 27px);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  max-width: 820px;
+  margin-bottom: 16px;
+}
+.rec p { font-size: 15.5px; color: var(--accent-dark); line-height: 1.75; max-width: 720px; margin-bottom: 12px; }
+.rec p:last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-tip { transition: none; transform: none; }
+}
+
+@media (max-width: 1000px) {
+  .seg-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .case-lede { font-size: 16.5px; }
+  .case-stats { grid-template-columns: 1fr; gap: 20px; margin-top: 28px; padding-top: 22px; }
+  .be-stats { grid-template-columns: 1fr; gap: 20px; margin-bottom: 28px; }
+  .chart { padding: 18px 18px 16px; }
+  .rec { padding: 26px 22px; }
+}
+
+@media (max-width: 640px) {
+  .seg-grid { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 1fr 64px; gap: 4px 12px; padding-bottom: 8px; }
+  .bar-label { grid-column: 1 / -1; padding: 8px 0 0; font-size: 14px; }
+  .bar-track { min-height: 30px; }
+  .bar-value { font-size: 14px; }
+  .bar-tip { white-space: normal; max-width: 240px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">Ran Xin Jiang<span>Project Management · Data Analytics</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="projects.html" class="active">Projects</a></li>
+      <li><a href="certifications.html">Certifications</a></li>
+      <li><a href="Ran_Xin_Jiang_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="case-head">
+  <div class="wrap">
+    <a class="case-back" href="projects.html">← Back to Projects</a>
+    <p class="kicker">Marketing Analytics · Retail</p>
+    <h1>Should a Retailer Send a $10 Discount to Everyone?</h1>
+    <p class="case-lede">AAA Clothing tested a $10 offer on 5,000 customers. I measured whether it worked, grouped customers into four segments, and worked out whether buying outside customer data to target them would pay off.</p>
+    <p class="case-meta">Graduate Project · Business Analytics · Nov – Dec 2026</p>
+    <div class="dl-row">
+      <a class="btn btn-primary" href="https://github.com/ranxinjiang/AAA-Clothing-Discount-Targeting" target="_blank" rel="noopener">View the Repository ↗</a>
+    </div>
+    <p class="dl-note">The repository holds the Excel workbook behind every number on this page. Download it to see the formulas.</p>
+
+    <div class="case-stats">
+      <div class="stat">
+        <div class="n">+3.51 pts</div>
+        <div class="l">Lift in purchase rate from the offer, statistically significant (p = 0.0015)</div>
+      </div>
+      <div class="stat">
+        <div class="n">−$397K</div>
+        <div class="l">Lost each year if every customer gets the offer</div>
+      </div>
+      <div class="stat">
+        <div class="n">+$442K</div>
+        <div class="l">Gained each year by targeting two segments, after data costs</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="case-nav">
+  <div class="wrap">
+    <ul>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#breakeven">Break-Even</a></li>
+      <li><a href="#segments">Segments</a></li>
+      <li><a href="#profit">Profit</a></li>
+      <li><a href="#policies">Policies</a></li>
+      <li><a href="#recommendation">Recommendation</a></li>
+      <li><a href="#behind">Behind the Analysis</a></li>
+      <li><a href="#learned">What I Learned</a></li>
+    </ul>
+  </div>
+</div>
+
+<section class="case-section" id="problem">
+  <div class="wrap">
+    <h2>The Problem</h2>
+    <div class="overview-grid">
+      <div>
+        <h3 style="margin-top:0">The Question</h3>
+        <p>Should AAA Clothing send a $10 discount to all 50,000 of its customers, to none of them, or only to certain groups?</p>
+
+        <h3>The Experiment</h3>
+        <p>A random 2,432 customers got the $10 offer and 2,568 got nothing. Comparing the two groups shows what the discount actually changes, and what it costs.</p>
+
+        <h3>The Catch</h3>
+        <p>Reaching specific groups meant buying outside customer data for $40,000 a year. The real question was whether that data would pay for itself.</p>
+      </div>
+      <aside class="at-glance">
+        <h4>At a glance</h4>
+        <ul>
+          <li>5,000 Customers in the Test</li>
+          <li>4 Segments Found</li>
+          <li>2 Segments Targeted</li>
+          <li>$40K Yearly Data Cost</li>
+        </ul>
+        <h4 style="margin-top:20px">Built with</h4>
+        <ul>
+          <li>Microsoft Excel</li>
+          <li>Two-Proportion Z-Test</li>
+          <li>K-Means Clustering</li>
+          <li>ROI Analysis</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="approach">
+  <div class="wrap">
+    <h2>My Approach</h2>
+    <p class="lede">Three steps, each answering one question: does the offer work, who responds to it, and is the data worth buying?</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="kicker">Step 01</div>
+        <h3>Test the Offer</h3>
+        <p>A two-proportion z-test compared purchase rates: 20.64% with the offer and 17.13% without. The 3.51-point lift is statistically significant (p = 0.0015), but sent to everyone the offer still loses about $0.66 per offer.</p>
+      </div>
+      <div class="card">
+        <div class="kicker">Step 02</div>
+        <h3>Find the Segments</h3>
+        <p>I scaled age, income, website visits, and apparel spending to z-scores so no single trait dominated, then ran K-means for 2 to 6 groups. The elbow plot pointed to four segments.</p>
+      </div>
+      <div class="card">
+        <div class="kicker">Step 03</div>
+        <h3>Price the Data</h3>
+        <p>I measured profit per offer in each segment, kept only the profitable ones, and compared targeting with the best option available without the data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="breakeven">
+  <div class="wrap">
+    <h2>Why the Blanket Offer Loses Money</h2>
+    <p class="lede">The offer works, but much of what it costs goes to customers who were going to buy anyway.</p>
+
+    <div class="be-stats">
+      <div class="stat">
+        <div class="n">8,567</div>
+        <div class="l">of the 50,000 customers would buy without the offer, at the 17.13% baseline rate</div>
+      </div>
+      <div class="stat">
+        <div class="n">$85,670</div>
+        <div class="l">in discounts handed to those customers, $10 each, for sales AAA Clothing would have made anyway</div>
+      </div>
+      <div class="stat">
+        <div class="n">⅓</div>
+        <div class="l">The lift over the baseline the offer needs just to break even</div>
+      </div>
+    </div>
+
+    <figure class="chart" aria-label="Bar chart comparing the lift needed to break even with the lift the offer delivered">
+      <ul class="bar-list">
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Needed to break even</span>
+          <span class="bar-track one"><span class="bar-pos"><span class="bar benchmark" style="width:100%"></span></span></span>
+          <span class="bar-value">5.71 pts</span>
+          <span class="bar-tip">A third of the 17.13% baseline · a 22.84% purchase rate</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Delivered by the offer</span>
+          <span class="bar-track one"><span class="bar-pos"><span class="bar profit" style="width:61.5%"></span></span></span>
+          <span class="bar-value">3.51 pts</span>
+          <span class="bar-tip">20.64% vs 17.13% · a 20.5% relative lift</span>
+        </li>
+      </ul>
+      <figcaption class="chart-legend">Lift in purchase rate over the 17.13% baseline, in percentage points.</figcaption>
+    </figure>
+
+    <div class="finding" style="margin-top:20px">
+      <h4>The Break-Even Rule</h4>
+      <p>Every buyer redeems the $10, so the offer only pays when it creates enough new buyers to cover the discounts going to people who would have bought anyway. That happens when it lifts purchases by more than a third of the baseline rate. On a 17.13% baseline, that means reaching a 22.84% purchase rate, a lift of 5.71 points.</p>
+      <p>The offer reached 20.64%, a 3.51-point lift, or about 20% over the baseline. It works, but not by enough to pay for itself across every customer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="segments">
+  <div class="wrap">
+    <h2>Four Customer Segments</h2>
+    <p class="lede">Grouped by age, income, website visits, and apparel spending. Two segments earn more from the offer than it costs. The other two lose money on it.</p>
+    <div class="seg-grid">
+      <div class="card">
+        <div class="seg-head">
+          <h3>Frequent Browsers</h3>
+          <span class="badge badge-target">Target</span>
+        </div>
+        <div class="seg-share">21.5% of customers</div>
+        <p>Younger shoppers who visit clothing sites about 24 times a month and spend $957 on apparel.</p>
+        <div class="seg-profit"><span class="sw sw-profit"></span><span class="v">+$3.14</span><span class="k">per offer</span></div>
+      </div>
+      <div class="card">
+        <div class="seg-head">
+          <h3>Young Budget Shoppers</h3>
+          <span class="badge badge-target">Target</span>
+        </div>
+        <div class="seg-share">17.2% of customers</div>
+        <p>The youngest group, with the lowest income and the lowest apparel spending, at $329. Only 7.43% buy without the offer.</p>
+        <div class="seg-profit"><span class="sw sw-profit"></span><span class="v">+$0.74</span><span class="k">per offer</span></div>
+      </div>
+      <div class="card">
+        <div class="seg-head">
+          <h3>Big Spenders</h3>
+          <span class="badge badge-skip">Skip</span>
+        </div>
+        <div class="seg-share">25.2% of customers</div>
+        <p>Middle-aged shoppers with the highest apparel spending of any group, at $1,400.</p>
+        <div class="seg-profit"><span class="sw sw-loss"></span><span class="v">−$2.41</span><span class="k">per offer</span></div>
+      </div>
+      <div class="card">
+        <div class="seg-head">
+          <h3>Older High Earners</h3>
+          <span class="badge badge-skip">Skip</span>
+        </div>
+        <div class="seg-share">36.1% of customers</div>
+        <p>The oldest group, with an average income of $124K and little interest in apparel.</p>
+        <div class="seg-profit"><span class="sw sw-loss"></span><span class="v">−$2.22</span><span class="k">per offer</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="profit">
+  <div class="wrap">
+    <h2>Only Two Segments Make Money</h2>
+    <p class="lede">Profit per offer sent to each segment, compared with sending no offer at all.</p>
+    <figure class="chart" aria-label="Bar chart of profit per offer by segment">
+      <ul class="bar-list">
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Frequent Browsers</span>
+          <span class="bar-track"><span class="bar-neg"></span><span class="bar-pos"><span class="bar profit" style="width:100%"></span></span></span>
+          <span class="bar-value">+$3.14</span>
+          <span class="bar-tip">Frequent Browsers · 21.5% of customers · Target</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Young Budget Shoppers</span>
+          <span class="bar-track"><span class="bar-neg"></span><span class="bar-pos"><span class="bar profit" style="width:23.6%"></span></span></span>
+          <span class="bar-value">+$0.74</span>
+          <span class="bar-tip">Young Budget Shoppers · 17.2% of customers · Target</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Older High Earners</span>
+          <span class="bar-track"><span class="bar-neg"><span class="bar loss" style="width:70.7%"></span></span><span class="bar-pos"></span></span>
+          <span class="bar-value">−$2.22</span>
+          <span class="bar-tip">Older High Earners · 36.1% of customers · Skip</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Big Spenders</span>
+          <span class="bar-track"><span class="bar-neg"><span class="bar loss" style="width:76.8%"></span></span><span class="bar-pos"></span></span>
+          <span class="bar-value">−$2.41</span>
+          <span class="bar-tip">Big Spenders · 25.2% of customers · Skip</span>
+        </li>
+      </ul>
+      <figcaption class="chart-legend">
+        <span><span class="sw sw-profit"></span>Profit, so target it</span>
+        <span><span class="sw sw-loss"></span>Loss, so skip it</span>
+      </figcaption>
+    </figure>
+
+    <div class="finding" style="margin-top:20px">
+      <h4>Why Young Budget Shoppers Still Pay Off</h4>
+      <p>Young Budget Shoppers rarely buy on their own: their baseline purchase rate is just 7.43%. Under the same break-even rule, the offer pays once it lifts that rate by a third, about 2.5 percentage points, so even a modest effect clears the bar.</p>
+      <p>Big Spenders and Older High Earners fall short of the bar for their own baselines, so for them the discount costs more than the extra sales bring in.</p>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="policies">
+  <div class="wrap">
+    <h2>Targeting Beats Both Simple Options</h2>
+    <p class="lede">Annual profit across all 50,000 customers for each policy, compared with sending no offer.</p>
+    <figure class="chart" aria-label="Bar chart of annual profit for each policy">
+      <ul class="bar-list">
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">No promotion</span>
+          <span class="bar-track"><span class="bar-neg"></span><span class="bar-pos"></span></span>
+          <span class="bar-value">$0</span>
+          <span class="bar-tip">No promotion · the baseline</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Offer to everyone</span>
+          <span class="bar-track"><span class="bar-neg"><span class="bar loss" style="width:82.3%"></span></span><span class="bar-pos"></span></span>
+          <span class="bar-value">−$397K</span>
+          <span class="bar-tip">Offer to everyone · −$396,689 a year</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Targeted, before data cost</span>
+          <span class="bar-track"><span class="bar-neg"></span><span class="bar-pos"><span class="bar profit" style="width:100%"></span></span></span>
+          <span class="bar-value">+$482K</span>
+          <span class="bar-tip">Targeted, before data cost · +$481,753 a year</span>
+        </li>
+        <li class="bar-row" tabindex="0">
+          <span class="bar-label">Targeted, after data cost</span>
+          <span class="bar-track"><span class="bar-neg"></span><span class="bar-pos"><span class="bar profit" style="width:91.7%"></span></span></span>
+          <span class="bar-value">+$442K</span>
+          <span class="bar-tip">Targeted, after the $40,000 data cost · +$441,753 a year</span>
+        </li>
+      </ul>
+      <figcaption class="chart-legend">
+        <span><span class="sw sw-profit"></span>Profit</span>
+        <span><span class="sw sw-loss"></span>Loss</span>
+      </figcaption>
+    </figure>
+
+    <div class="finding" style="margin-top:20px">
+      <h4>What the Data Is Worth</h4>
+      <p>Targeting still adds <strong>$441,753 a year</strong> after paying for the data. The most AAA Clothing could pay for the subscription before it stops paying off is $471,753 a year, nearly 12 times its $40,000 price.</p>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="recommendation">
+  <div class="wrap">
+    <h2>Recommendation</h2>
+    <div class="rec" style="margin-top:24px">
+      <p class="big">Buy the outside data and send the $10 offer only to Frequent Browsers and Young Budget Shoppers.</p>
+      <p>Skip Big Spenders and Older High Earners, where the discount costs more than it brings in. Frequent Browsers alone bring in about 84% of the profit.</p>
+      <p>As a next step, AAA Clothing should track results by segment after launch, because each segment's estimate rests on far fewer customers than the overall test.</p>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="behind">
+  <div class="wrap">
+    <h2>Behind the Analysis</h2>
+    <p class="lede">Every step was built in Excel, from the significance test to the value of the data.</p>
+
+    <div class="frow">
+      <div class="frow-text">
+        <h3>Experiment Test</h3>
+        <p>Purchase rates for both groups, absolute and relative lift, a two-proportion z-test using the pooled standard error, and a 95% confidence interval using the unpooled standard error.</p>
+        <h3 style="margin-top:22px">Scaling</h3>
+        <p>Z-scores for every trait, chosen over min-max scaling, so income in dollars didn't drown out website visits.</p>
+        <h3 style="margin-top:22px">Segmentation</h3>
+        <p>K-means for 2 to 6 groups with five fixed starts each, the number of segments chosen from an elbow plot, and each segment profiled against the overall averages.</p>
+        <h3 style="margin-top:22px">Value of the Data</h3>
+        <p>Segment profits projected to all 50,000 customers and compared with the best option without the data.</p>
+      </div>
+      <figure class="figure elbow">
+        <svg viewBox="0 0 480 290" role="img" aria-label="Elbow plot of inertia for 2 to 6 segments. Inertia falls steeply up to 4 segments, then levels off.">
+          <line x1="60" y1="230" x2="460" y2="230" stroke="#e0e5ec" stroke-width="1"></line>
+          <line x1="60" y1="30" x2="60" y2="230" stroke="#e0e5ec" stroke-width="1"></line>
+          <text x="60" y="18" font-size="12" fill="#64686f" font-family="Inter, sans-serif">Inertia (relative)</text>
+          <polyline points="80,40 175,132.1 270,178.7 365,185.4 460,188.8" fill="none" stroke="#1263d1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle cx="80" cy="40" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
+          <circle cx="175" cy="132.1" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
+          <circle cx="270" cy="178.7" r="7" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
+          <circle cx="365" cy="185.4" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
+          <circle cx="460" cy="188.8" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
+          <line x1="270" y1="166" x2="270" y2="142" stroke="#64686f" stroke-width="1"></line>
+          <text x="270" y="134" text-anchor="middle" font-size="13" font-weight="600" fill="#161a1f" font-family="Inter, sans-serif">Elbow at K = 4</text>
+          <text x="80" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">2</text>
+          <text x="175" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">3</text>
+          <text x="270" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">4</text>
+          <text x="365" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">5</text>
+          <text x="460" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">6</text>
+          <text x="270" y="278" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">Number of segments (K)</text>
+        </svg>
+        <figcaption>Inertia falls 47.7% from 3 to 4 segments, then only 12.9% from 4 to 5, so a fifth segment adds little.</figcaption>
+      </figure>
+    </div>
+
+    <!-- Save your workbook screenshot as projects/aaa-clothing/workbook.png -->
+    <figure class="figure">
+      <img src="projects/aaa-clothing/workbook.png" alt="The Excel workbook behind the AAA Clothing analysis" onerror="this.closest('figure').remove()">
+      <figcaption>The Excel workbook behind the analysis.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="case-section" id="learned">
+  <div class="wrap">
+    <h2>What I Learned</h2>
+    <p class="lede">Three lessons I'll carry into the next marketing analysis.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="kicker">Lesson 01</div>
+        <h3>Significant Isn't the Same as Profitable</h3>
+        <p>The offer lifted purchases by 3.51 points, but it needed 5.71 to cover the discounts going to customers who would buy anyway. A real effect still has to clear the break-even bar.</p>
+      </div>
+      <div class="card">
+        <div class="kicker">Lesson 02</div>
+        <h3>Scaling Decides What K-Means Sees</h3>
+        <p>Without z-scores, income in dollars would have set the groups on its own, and website visits would barely have counted.</p>
+      </div>
+      <div class="card">
+        <div class="kicker">Lesson 03</div>
+        <h3>Pick the Right Benchmark</h3>
+        <p>The data's value is measured against the best choice without it. Comparing with the money-losing blanket offer would have overstated what the data is worth.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="name">Ran Xin Jiang</p>
+        <p>Always happy to connect — reach out anytime.</p>
+        <p style="margin-top:14px"><a class="mail" href="mailto:ranxinj@gmail.com">ranxinj@gmail.com</a></p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="experience.html">Experience</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="certifications.html">Certifications</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Elsewhere</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/in/ranxin-jiang/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+          <li><a href="https://github.com/ranxinjiang" target="_blank" rel="noopener">GitHub ↗</a></li>
+          <li><a href="Ran_Xin_Jiang_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copyright">© 2026 Ran Xin Jiang · Built with HTML, CSS &amp; JavaScript on GitHub Pages</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('navToggle').addEventListener('click', function () {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+</script>
+
+</body>
+</html>
