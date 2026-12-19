@@ -117,6 +117,10 @@
 .elbow svg { display: block; width: 100%; height: auto; }
 .elbow figcaption { padding-top: 6px; }
 
+/* Tables */
+.table-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 40px 0 14px; }
+.data-table tr.row-total td { font-weight: 600; color: var(--text); background: #f7f9fc; }
+
 /* Recommendation */
 .rec { background: var(--accent-soft); border-radius: var(--radius); padding: 36px; }
 .rec .big {
@@ -230,7 +234,7 @@
         <p>A random 2,432 customers got the $10 offer and 2,568 got nothing. Comparing the two groups shows what the discount actually changes, and what it costs.</p>
 
         <h3>The Catch</h3>
-        <p>Reaching specific groups meant buying outside customer data for $40,000 a year. The real question was whether that data would pay for itself.</p>
+        <p>Reaching specific groups meant buying outside customer data: a $30,000 yearly subscription plus $10,000 a year to integrate and maintain it. The real question was whether that $40,000 would pay for itself.</p>
       </div>
       <aside class="at-glance">
         <h4>At a glance</h4>
@@ -238,6 +242,7 @@
           <li>5,000 Customers in the Test</li>
           <li>4 Segments Found</li>
           <li>2 Segments Targeted</li>
+          <li>12 Campaigns a Year</li>
           <li>$40K Yearly Data Cost</li>
         </ul>
         <h4 style="margin-top:20px">Built with</h4>
@@ -284,11 +289,11 @@
     <div class="be-stats">
       <div class="stat">
         <div class="n">8,567</div>
-        <div class="l">of the 50,000 customers would buy without the offer, at the 17.13% baseline rate</div>
+        <div class="l">of the 50,000 customers would buy without the offer in each monthly campaign, at the 17.13% baseline rate</div>
       </div>
       <div class="stat">
         <div class="n">$85,670</div>
-        <div class="l">in discounts handed to those customers, $10 each, for sales AAA Clothing would have made anyway</div>
+        <div class="l">in discounts handed to those customers each campaign, over $1 million a year, for sales AAA Clothing would have made anyway</div>
       </div>
       <div class="stat">
         <div class="n">⅓</div>
@@ -316,8 +321,8 @@
 
     <div class="finding" style="margin-top:20px">
       <h4>The Break-Even Rule</h4>
-      <p>Every buyer redeems the $10, so the offer only pays when it creates enough new buyers to cover the discounts going to people who would have bought anyway. That happens when it lifts purchases by more than a third of the baseline rate. On a 17.13% baseline, that means reaching a 22.84% purchase rate, a lift of 5.71 points.</p>
-      <p>The offer reached 20.64%, a 3.51-point lift, or about 20% over the baseline. It works, but not by enough to pay for itself across every customer.</p>
+      <p>Each extra buyer the offer brings in earns the $40 margin minus the $10 discount, or $30. Each customer who would have bought anyway now costs $10. So the offer only breaks even when it adds one new buyer for every three who would buy anyway: a lift of a third of the baseline rate. On a 17.13% baseline, that means reaching a 22.84% purchase rate, a lift of 5.71 points.</p>
+      <p>The offer reached 20.64%, a 3.51-point lift, or about 20% over the baseline. Even the top of its 95% confidence interval, 5.68 points, falls just short of the 5.71 needed, so a blanket offer loses money across the whole plausible range of effects.</p>
     </div>
   </div>
 </section>
@@ -333,7 +338,7 @@
           <span class="badge badge-target">Target</span>
         </div>
         <div class="seg-share">21.5% of customers</div>
-        <p>Younger shoppers who visit clothing sites about 24 times a month and spend $957 on apparel.</p>
+        <p>Younger shoppers who visit apparel sites about 24 times a month, twice the average, and spend $957 every 90 days.</p>
         <div class="seg-profit"><span class="sw sw-profit"></span><span class="v">+$3.14</span><span class="k">per offer</span></div>
       </div>
       <div class="card">
@@ -342,7 +347,7 @@
           <span class="badge badge-target">Target</span>
         </div>
         <div class="seg-share">17.2% of customers</div>
-        <p>The youngest group, with the lowest income and the lowest apparel spending, at $329. Only 7.43% buy without the offer.</p>
+        <p>The youngest group, with the lowest income and the lowest apparel spending, at $329 every 90 days. Only 7.43% buy without the offer.</p>
         <div class="seg-profit"><span class="sw sw-profit"></span><span class="v">+$0.74</span><span class="k">per offer</span></div>
       </div>
       <div class="card">
@@ -351,7 +356,7 @@
           <span class="badge badge-skip">Skip</span>
         </div>
         <div class="seg-share">25.2% of customers</div>
-        <p>Middle-aged shoppers with the highest apparel spending of any group, at $1,400.</p>
+        <p>Middle-aged shoppers with the highest apparel spending of any group, at $1,400 every 90 days.</p>
         <div class="seg-profit"><span class="sw sw-loss"></span><span class="v">−$2.41</span><span class="k">per offer</span></div>
       </div>
       <div class="card">
@@ -364,6 +369,23 @@
         <div class="seg-profit"><span class="sw sw-loss"></span><span class="v">−$2.22</span><span class="k">per offer</span></div>
       </div>
     </div>
+
+    <h3 class="table-title">Each Segment Against the Overall Average</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Segment</th><th>Share</th><th>Avg. Age</th><th>Avg. Income</th><th>Site Visits<br>(30 Days)</th><th>Apparel Spending<br>(90 Days)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frequent Browsers</td><td>21.5%</td><td>34.2</td><td>$86,152</td><td>24.0</td><td>$957</td></tr>
+          <tr><td>Young Budget Shoppers</td><td>17.2%</td><td>24.1</td><td>$45,596</td><td>16.1</td><td>$329</td></tr>
+          <tr><td>Big Spenders</td><td>25.2%</td><td>46.9</td><td>$88,102</td><td>9.8</td><td>$1,400</td></tr>
+          <tr><td>Older High Earners</td><td>36.1%</td><td>58.0</td><td>$124,076</td><td>4.1</td><td>$480</td></tr>
+          <tr class="row-total"><td>All customers</td><td>100%</td><td>44.2</td><td>$93,350</td><td>11.9</td><td>$788</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Segment averages in original units, from the 5,000 customers in the test.</p>
   </div>
 </section>
 
@@ -404,10 +426,27 @@
       </figcaption>
     </figure>
 
+    <h3 class="table-title">The Break-Even Rule, Segment by Segment</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Segment</th><th>Without Offer</th><th>With Offer</th><th>Lift</th><th>Needed to<br>Break Even</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frequent Browsers</td><td>11.70%</td><td>26.08%</td><td>+14.38 pts</td><td>3.90 pts</td><td>Clears it</td></tr>
+          <tr><td>Young Budget Shoppers</td><td>7.43%</td><td>12.39%</td><td>+4.95 pts</td><td>2.48 pts</td><td>Clears it</td></tr>
+          <tr><td>Big Spenders</td><td>28.97%</td><td>30.61%</td><td>+1.64 pts</td><td>9.66 pts</td><td>Falls short</td></tr>
+          <tr><td>Older High Earners</td><td>16.52%</td><td>14.65%</td><td>−1.88 pts</td><td>5.51 pts</td><td>Falls short</td></tr>
+          <tr class="row-total"><td>All customers</td><td>17.13%</td><td>20.64%</td><td>+3.51 pts</td><td>5.71 pts</td><td>Falls short</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Purchase rates in the test. The lift needed to break even is a third of each segment's rate without the offer.</p>
+
     <div class="finding" style="margin-top:20px">
       <h4>Why Young Budget Shoppers Still Pay Off</h4>
-      <p>Young Budget Shoppers rarely buy on their own: their baseline purchase rate is just 7.43%. Under the same break-even rule, the offer pays once it lifts that rate by a third, about 2.5 percentage points, so even a modest effect clears the bar.</p>
-      <p>Big Spenders and Older High Earners fall short of the bar for their own baselines, so for them the discount costs more than the extra sales bring in.</p>
+      <p>Only 7.43% of Young Budget Shoppers buy without the offer, so the bar is low: a 2.48-point lift. The offer lifted them 4.95 points, about twice what they need, even though that's a much smaller effect than Frequent Browsers' 14.38.</p>
+      <p>Big Spenders show the opposite problem. They already buy at 28.97%, so they would need a 9.66-point lift and got 1.64. Older High Earners didn't respond at all: they bought slightly less with the offer than without it.</p>
     </div>
   </div>
 </section>
@@ -415,7 +454,7 @@
 <section class="case-section" id="policies">
   <div class="wrap">
     <h2>Targeting Beats Both Simple Options</h2>
-    <p class="lede">Annual profit across all 50,000 customers for each policy, compared with sending no offer.</p>
+    <p class="lede">Annual profit across all 50,000 customers and 12 monthly campaigns for each policy, compared with sending no offer.</p>
     <figure class="chart" aria-label="Bar chart of annual profit for each policy">
       <ul class="bar-list">
         <li class="bar-row" tabindex="0">
@@ -451,7 +490,7 @@
 
     <div class="finding" style="margin-top:20px">
       <h4>What the Data Is Worth</h4>
-      <p>Targeting still adds <strong>$441,753 a year</strong> after paying for the data. The most AAA Clothing could pay for the subscription before it stops paying off is $471,753 a year, nearly 12 times its $40,000 price.</p>
+      <p>Targeting still adds <strong>$441,753 a year</strong> after the $40,000 data cost. At break-even the data could cost up to $481,753 a year in total, and $10,000 of that goes to integration and maintenance. So the most AAA Clothing could pay for the subscription itself is $471,753 a year, more than 15 times the actual $30,000 fee.</p>
     </div>
   </div>
 </section>
@@ -475,42 +514,47 @@
     <div class="frow">
       <div class="frow-text">
         <h3>Experiment Test</h3>
-        <p>Purchase rates for both groups, absolute and relative lift, a two-proportion z-test using the pooled standard error, and a 95% confidence interval using the unpooled standard error.</p>
+        <p>Purchase rates for both groups, absolute and relative lift (3.51 points, 20.5%), a two-proportion z-test using the pooled standard error (z = 3.17), and a 95% confidence interval of 1.34 to 5.68 points using the unpooled standard error.</p>
         <h3 style="margin-top:22px">Scaling</h3>
         <p>Z-scores for every trait, chosen over min-max scaling, so income in dollars didn't drown out website visits.</p>
         <h3 style="margin-top:22px">Segmentation</h3>
-        <p>K-means for 2 to 6 groups with five fixed starts each, the number of segments chosen from an elbow plot, and each segment profiled against the overall averages.</p>
+        <p>K-means for 2 to 6 groups, keeping the lowest-inertia converged run of five fixed starts for each, with the number of segments chosen from an elbow plot and each segment profiled against the overall averages.</p>
         <h3 style="margin-top:22px">Value of the Data</h3>
         <p>Segment profits projected to all 50,000 customers and compared with the best option without the data.</p>
       </div>
       <figure class="figure elbow">
-        <svg viewBox="0 0 480 290" role="img" aria-label="Elbow plot of inertia for 2 to 6 segments. Inertia falls steeply up to 4 segments, then levels off.">
-          <line x1="60" y1="230" x2="460" y2="230" stroke="#e0e5ec" stroke-width="1"></line>
-          <line x1="60" y1="30" x2="60" y2="230" stroke="#e0e5ec" stroke-width="1"></line>
-          <text x="60" y="18" font-size="12" fill="#64686f" font-family="Inter, sans-serif">Inertia (relative)</text>
-          <polyline points="80,40 175,132.1 270,178.7 365,185.4 460,188.8" fill="none" stroke="#1263d1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
-          <circle cx="80" cy="40" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
-          <circle cx="175" cy="132.1" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
-          <circle cx="270" cy="178.7" r="7" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
-          <circle cx="365" cy="185.4" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
-          <circle cx="460" cy="188.8" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"></circle>
-          <line x1="270" y1="166" x2="270" y2="142" stroke="#64686f" stroke-width="1"></line>
-          <text x="270" y="134" text-anchor="middle" font-size="13" font-weight="600" fill="#161a1f" font-family="Inter, sans-serif">Elbow at K = 4</text>
-          <text x="80" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">2</text>
-          <text x="175" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">3</text>
-          <text x="270" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">4</text>
-          <text x="365" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">5</text>
+        <svg viewBox="0 0 480 290" role="img" aria-label="Elbow plot of inertia for 2 to 6 segments: 10,299, 5,310, 2,779, 2,420 and 2,234. Inertia falls steeply up to 4 segments, then levels off.">
+          <line x1="72" y1="230.0" x2="468" y2="230.0" stroke="#e0e5ec" stroke-width="1"></line>
+          <text x="64" y="234.0" text-anchor="end" font-size="12" fill="#64686f" font-family="Inter, sans-serif">0</text>
+          <line x1="72" y1="163.3" x2="468" y2="163.3" stroke="#e0e5ec" stroke-width="1"></line>
+          <text x="64" y="167.3" text-anchor="end" font-size="12" fill="#64686f" font-family="Inter, sans-serif">4,000</text>
+          <line x1="72" y1="96.7" x2="468" y2="96.7" stroke="#e0e5ec" stroke-width="1"></line>
+          <text x="64" y="100.7" text-anchor="end" font-size="12" fill="#64686f" font-family="Inter, sans-serif">8,000</text>
+          <line x1="72" y1="30.0" x2="468" y2="30.0" stroke="#e0e5ec" stroke-width="1"></line>
+          <text x="64" y="34.0" text-anchor="end" font-size="12" fill="#64686f" font-family="Inter, sans-serif">12,000</text>
+          <text x="8" y="16" font-size="12" fill="#64686f" font-family="Inter, sans-serif">Inertia</text>
+          <polyline points="100,58.3 190,141.5 280,183.7 370,189.7 460,192.8" fill="none" stroke="#1263d1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle cx="100" cy="58.3" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"><title>K = 2: inertia 10,299</title></circle>
+          <circle cx="190" cy="141.5" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"><title>K = 3: inertia 5,310</title></circle>
+          <circle cx="280" cy="183.7" r="7" fill="#1263d1" stroke="#ffffff" stroke-width="2"><title>K = 4: inertia 2,779</title></circle>
+          <circle cx="370" cy="189.7" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"><title>K = 5: inertia 2,420</title></circle>
+          <circle cx="460" cy="192.8" r="4.5" fill="#1263d1" stroke="#ffffff" stroke-width="2"><title>K = 6: inertia 2,234</title></circle>
+          <line x1="280" y1="171.7" x2="280" y2="147.7" stroke="#64686f" stroke-width="1"></line>
+          <text x="280" y="139.7" text-anchor="middle" font-size="13" font-weight="600" fill="#161a1f" font-family="Inter, sans-serif">Elbow at K = 4</text>
+          <text x="100" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">2</text>
+          <text x="190" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">3</text>
+          <text x="280" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">4</text>
+          <text x="370" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">5</text>
           <text x="460" y="252" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">6</text>
-          <text x="270" y="278" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">Number of segments (K)</text>
+          <text x="280" y="278" text-anchor="middle" font-size="12" fill="#64686f" font-family="Inter, sans-serif">Number of segments (K)</text>
         </svg>
-        <figcaption>Inertia falls 47.7% from 3 to 4 segments, then only 12.9% from 4 to 5, so a fifth segment adds little.</figcaption>
+        <figcaption>Inertia falls 47.7% from 3 to 4 segments, then only 12.9% from 4 to 5, so a fifth segment adds little. Each point is the lowest-inertia converged run of five starts.</figcaption>
       </figure>
     </div>
 
-    <!-- Save your workbook screenshot as projects/aaa-clothing/workbook.png -->
     <figure class="figure">
-      <img src="projects/aaa-clothing/workbook.png" alt="The Excel workbook behind the AAA Clothing analysis" onerror="this.closest('figure').remove()">
-      <figcaption>The Excel workbook behind the analysis.</figcaption>
+      <a href="projects/aaa-clothing/workbook.png" target="_blank" rel="noopener"><img src="projects/aaa-clothing/workbook.png" alt="The Targeting sheet of the Excel workbook, showing treated and control counts, purchase rates, effect and profit per customer offered for each of the four segments" onerror="this.closest('figure').remove()"></a>
+      <figcaption>The Targeting sheet in my workbook: purchase rates, effect and profit per customer offered for each segment.</figcaption>
     </figure>
   </div>
 </section>
